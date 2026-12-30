@@ -326,9 +326,14 @@ async function pull(first){if(!M.url||busy||$('dlg').open||$('ask').open||(M.dir
 function link(){const m=location.hash.match(/^#conectar=(.+)$/);if(!m)return false;history.replaceState(null,'',location.pathname);let u,k;try{[u,k]=decodeURIComponent(m[1]).split('|')}catch(e){}
  if(!LINK.test(u||'')||!k)return false;M={...M,url:u,key:k,ver:{},at:'',dirty:full()?1:0};saveM();return true}
 // Un link #menu= trae la carta de un matrimonio (invitados, barras, tragos). Los datos van en el link, no en este archivo.
-function menuLink(){const m=location.hash.match(/^#menu=([\w-]{1,12000})$/);if(!m)return null;history.replaceState(null,'',location.pathname);
- try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return o.v===1&&Array.isArray(o.b)&&o.b.length&&o.b.length<=8&&o.m?o:null}catch(e){return null}}
-async function useMenu(o){if(!o)return toast('Ese link de menú no sirve');if(S.mv.length)return toast('Ya hay barras cargadas. El menú se usa antes de cargar.');
+// Forma corta: invitados.fecha.horas.ritmo (x10)~barra:o|i:trago-%,…;…~trago nuevo:tipo-ml,…;…~copete nuevo:tipo:ml;…~marcas~suma de control
+// Los tragos van por número de DR (x0, x1… son los nuevos), los tipos por número de KD y las marcas por número de PROD.
+const suma=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%46656;return h.toString(36)};
+function menuLink(){const m=location.hash.match(/^#menu=(.{1,6000})~([0-9a-z]{1,3})$/);if(!m)return null;history.replaceState(null,'',location.pathname);if(suma(m[1])!==m[2])return null;
+ try{const [h,B,K,P,F]=m[1].split('~'),tx=x=>decodeURIComponent(x.replace(/\+/g,' ')),sp=(x,c)=>x?x.split(c):[],n=h.split('.'),D=n[1],k=sp(K,';').map(x=>{const [a,r]=x.split(':');return[tx(a),Object.fromEntries(sp(r,',').map(y=>{const [i,v]=y.split('-');return[KD[+i].n,+v]}))]}),mx={out:{},in:{}};
+  const b=sp(B,';').map(x=>{const [a,z,d]=x.split(':'),Z=z==='o'?'out':'in';return[tx(a),Z,sp(d,',').map(y=>{const [i,v]=y.split('-'),t=i[0]==='x'?k[+i.slice(1)][0]:DR[+i].n;mx[Z][t]=+v;return t})]});
+  return{g:n[0],d:`${D.slice(0,4)}-${D.slice(4,6)}-${D.slice(6)}`,h:{out:n[2]/10,in:n[3]/10},t:{out:n[4]/10,in:n[5]/10},b,k,m:mx,p:sp(P,';').map(x=>{const [a,i,v]=x.split(':');return[tx(a),KD[+i].n,+v]}),f:sp(F,',').map(i=>PROD[+i].n)}}catch(e){return null}}
+async function useMenu(o){if(!o||!o.b.length||o.b.length>8)return toast('Ese link de menú no sirve. Cópialo completo.');if(S.mv.length)return toast('Ya hay barras cargadas. El menú se usa antes de cargar.');
  const T=x=>String(x??'').replace(/[<>&"]/g,'').trim().slice(0,40),n=(x,d,a,b)=>{x=+x;return isFinite(x)&&x>=a&&x<=b?x:d},N=x=>T(x).toLowerCase(),kd=x=>KD.findIndex(k=>k.n===x),Z=['out','in'];
  const B=o.b.map(b=>({n:T(b[0])||'Barra',z:Z.includes(b[1])?b[1]:'in',d:(b[2]||[]).slice(0,40)}));
  if(!await ask(`¿Preparar la app con este menú? ${n(o.g,S.g,10,5000)} invitados y estas barras: ${B.map(b=>b.n).join(', ')}. Tu conteo no se borra.${M.url?'':' Ojo: aquí la app no está conectada a la planilla.'}`))return;
