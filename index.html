@@ -72,12 +72,12 @@ dialog#ask{width:min(340px,calc(100% - 32px));height:auto;margin:auto;padding:20
 const $=i=>document.getElementById(i),K='agdv-inventario-1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Tipos de producto: nombre y categoría. Las recetas usan el tipo; las marcas se cuentan por separado.
-const KD=[['Pisco','Pisco'],['Gin','Gin'],['Ron','Ron'],['Vodka','Vodka'],['Whisky','Whisky'],['Aperol','Aperitivos'],['Espumante','Espumante'],['Bebida cola','Bebidas'],['Ginger ale','Bebidas'],['Tónica','Bebidas'],['Jugo de limón','Insumos'],['Hielo','Insumos'],['Tequila','Tequila'],['Licor de naranja','Licores'],['Bebida de pomelo','Bebidas'],['Cerveza','Cerveza'],['Limoncello','Aperitivos'],['Fernet','Fernet'],['Vino tinto','Vino'],['Vino blanco','Vino'],['Otros licores','Licores'],['Agua','Bebidas'],['Bebida lima limón','Bebidas'],['Otros aperitivos','Aperitivos'],['Vermut','Aperitivos'],['Energética','Bebidas'],['Otros insumos','Insumos']].map(a=>({n:a[0],c:a[1]}));
+const KD=[['Pisco','Pisco'],['Gin','Gin'],['Ron','Ron'],['Vodka','Vodka'],['Whisky','Whisky'],['Aperol','Aperitivos'],['Espumante','Espumante'],['Bebida cola','Bebidas'],['Ginger ale','Bebidas'],['Tónica','Bebidas'],['Jugo de limón','Insumos'],['Hielo','Insumos'],['Tequila','Tequila'],['Licor de naranja','Licores'],['Bebida de pomelo','Bebidas'],['Cerveza','Cerveza'],['Limoncello','Aperitivos'],['Fernet','Fernet'],['Vino tinto','Vino'],['Vino blanco','Vino'],['Otros licores','Licores'],['Agua','Bebidas'],['Bebida lima limón','Bebidas'],['Otros aperitivos','Aperitivos'],['Vermut rojo','Aperitivos'],['Energética','Bebidas'],['Otros insumos','Insumos'],['Campari','Aperitivos'],['Ramazzotti','Aperitivos'],['Licor de flor de saúco','Aperitivos'],['Vermut seco','Aperitivos'],['Vermut blanco','Aperitivos'],['Licor de café','Licores'],['Bourbon','Whisky'],['Mezcal','Tequila'],['Vodka de pera','Vodka'],['Pisco peruano','Pisco'],['Goma','Insumos'],['Jugo natural','Bebidas'],['Jarabe','Insumos'],['Amargo','Insumos'],['Yuzu','Insumos'],['Jugo de pomelo','Insumos']].map(a=>({n:a[0],c:a[1]}));
 const CATS=['Espumante','Aperitivos','Whisky','Pisco','Gin','Ron','Vodka','Tequila','Fernet','Licores','Cerveza','Vino','Bebidas','Insumos'];
-const COL=['#d9a441','#5fa8b8','#8a4a1f','#a9b7c6','#b8691c','#f0682a','#33691e','#3a1a14','#c9a227','#4f7fbf','#b9c232','#9cc9e0','#d8c27a','#e08a1e','#e8788a','#c98a12','#e6d23a','#2f2a1c','#6d1a2d','#d9d08a','#5b3a29','#8fc1dd','#7fb86a','#c2314a','#7a2230','#3b62b5','#999'];
+const COL=['#d9a441','#5fa8b8','#8a4a1f','#a9b7c6','#b8691c','#f0682a','#33691e','#3a1a14','#c9a227','#4f7fbf','#b9c232','#9cc9e0','#d8c27a','#e08a1e','#e8788a','#c98a12','#e6d23a','#2f2a1c','#6d1a2d','#d9d08a','#5b3a29','#8fc1dd','#7fb86a','#c2314a','#7a2230','#3b62b5','#999','#c2314a','#ef9aa8','#d8d59a','#d6d3b0','#e4dcae','#3b2317','#a9581a','#cbb98a','#c3d19a','#d8b75a','#e6d9a8','#e9a23a','#9db36a','#7a2f1a','#e8d95a','#ef8f7a'];
 // Marcas: nombre, tipo, tamaño en ml (hielo en gramos), envase
 const PROD=[['Chandon Extra Brut',6],['Chandon Brut Rosé',6],['Chandon Délice',6],['Valdivieso Brut',6],['Undurraga Brut',6],
-['Aperol',5],['Campari',23],['Ramazzotti Rosato',23],['St-Germain',23],['Limoncello',16],['Martini Rosso',24],['Martini Bianco',24],
+['Aperol',5],['Campari',27],['Ramazzotti Rosato',28],['St-Germain',29],['Limoncello',16],['Martini Rosso',24],['Martini Bianco',31],
 ['Johnnie Walker Red Label',4],['Johnnie Walker Black Label',4],['Johnnie Walker Double Black',4],['Johnnie Walker Gold Label',4],['Chivas Regal 12',4],["Ballantine's Finest",4],["Jack Daniel's",4],['Jameson',4],
 ['Mistral 35°',0],['Mistral Nobel 40°',0],['Alto del Carmen 35°',0],['Alto del Carmen 40°',0],['El Gobernador 40°',0],['Horcón Quemado 35°',0],['Capel 35°',0],
 ['Beefeater',1],['Tanqueray',1],['Bombay Sapphire',1],["Hendrick's",1],
@@ -85,14 +85,16 @@ const PROD=[['Chandon Extra Brut',6],['Chandon Brut Rosé',6],['Chandon Délice'
 ['Absolut',3],['Stolichnaya',3],['Grey Goose',3],['Smirnoff',3],
 ['Jose Cuervo Especial',12],['Olmeca',12],['Patrón Silver',12],
 ['Fernet Branca',17],['Branca Menta',17],
-['Cointreau',13],['Triple sec',13],['Jägermeister',20],['Baileys',20],['Kahlúa',20],['Disaronno',20],
+['Cointreau',13],['Triple sec',13],['Jägermeister',20],['Baileys',20],['Kahlúa',32],['Disaronno',20],
 ['Corona',15,330],['Heineken',15,330],['Kunstmann',15,330],['Cristal',15,350,'latas'],
 ['Vino tinto',18],['Vino blanco',19],['Vino rosé',19],
 ['Coca-Cola',7,1500],['Coca-Cola Zero',7,1500],['Ginger ale',8,1500],['Agua tónica',9,1500],['Sprite',22,1500],['Bebida de pomelo',14,1500],['Red Bull',25,250,'latas'],['Agua con gas',21,1500],['Agua sin gas',21,1500],
-['Jugo de limón',10,1000],['Goma',26,1000],['Hielo',11,2000,'bolsas']].map(a=>mk(...a));
+['Jugo de limón',10,1000],['Goma',37,1000],['Hielo',11,2000,'bolsas'],
+['Martini Extra Dry',30],['Bourbon',33],['Mezcal',34],['Vodka de pera',35],['Pisco peruano',36],['Gin Carpintero Negro',1],['Coca-Cola Light',7,1500],['Ginger ale Light',8,1500],['Agua tónica en botellita',9,200],['San Pellegrino con gas',21],['San Pellegrino sin gas',21],['Jugo natural de piña',38,1000],['Jugo natural de maracuyá',38,1000],['Jugo natural de mango',38,1000],['Amargo de Angostura',40,200],['Jugo de yuzu',41,1000],['Jugo de pomelo',42,1000]].map(a=>mk(...a));
 function mk(n,k,z=750,e='botellas'){return{n,k,z,c:COL[k],u:k===11?'bolsas de '+z/1000+' kg':`${e} de ${z>=1000?String(z/1000).replace('.',',')+' L':z+' ml'}`}}
 // Recetas: ml (o gramos de hielo) de cada producto por trago
-const DR=[['Piscola',{0:60,7:150,11:150}],['Pisco sour',{0:60,10:30,11:100}],['Ron cola',{2:50,7:150,11:150}],['Gin tonic',{1:50,9:150,11:150}],['Vodka ginger',{3:50,8:150,11:150}],['Whisky con hielo',{4:50,11:100}],['Copa de espumante',{6:125}],['Aperol spritz',{5:60,6:90,11:150}],['Limoncello spritz',{16:50,6:90,11:150}],['Margarita',{12:50,13:25,10:25,11:150}],['Paloma',{12:50,14:150,10:10,11:150}],['Michelada',{15:330,10:30}],['Fernet con cola',{17:60,7:150,11:150}]].map(a=>({n:a[0],r:a[1]}));
+const DR=[['Piscola',{0:60,7:150,11:150}],['Pisco sour',{0:60,10:30,11:100}],['Ron cola',{2:50,7:150,11:150}],['Gin tonic',{1:50,9:150,11:150}],['Vodka ginger',{3:50,8:150,11:150}],['Whisky con hielo',{4:50,11:100}],['Copa de espumante',{6:125}],['Aperol spritz',{5:60,6:90,11:150}],['Limoncello spritz',{16:50,6:90,11:150}],['Margarita',{12:50,13:25,10:25,11:150}],['Paloma',{12:50,14:150,10:10,11:150}],['Michelada',{15:330,10:30}],['Fernet con cola',{17:60,7:150,11:150}],
+['Negroni',{1:30,27:30,24:30,11:150}],['Boulevardier',{33:45,27:30,24:30,11:150}],['Old fashioned',{33:60,37:5,40:2,11:150}],['Dry martini',{1:60,30:10,11:150}],['Espresso martini',{3:50,32:20,37:10,11:150}],['St-Germain spritz',{29:40,6:60,21:60,11:150}],['Ramazzotti spritz',{28:60,6:90,11:150}],['Campari spritz',{27:60,6:90,11:150}],['Pisco sour peruano',{36:60,10:30,37:30,11:100}],['Vodka tónica',{3:50,9:150,11:150}],['Mezcal solo',{34:45}],['Cerveza',{15:330}],['Jugo natural',{38:250,11:100}],['Bebida',{7:250,11:100}],['Agua',{21:250}]].map(a=>({n:a[0],r:a[1]}));
 // Barras especiales: sector y, por trago, [% de los tragos del sector, % de ese trago que sale en esta barra]
 const TYPE={mex:['Mexicana','in',{9:[4.5,100],10:[3.5,100],11:[2,100]}],spritz:['Spritz','out',{7:[24,50],8:[9,100]}],cero:['Barra nueva','in',{}]};
 const NOTE={spritz:'Punto de partida según lo que recuerda un bartender de un matrimonio: unas 12 botellas de espumante solo en esta barra. Falta confirmar cuántos invitados hubo; por ahora supone 300.',mex:'Punto de partida supuesto, todavía sin datos reales.'};
@@ -101,6 +103,10 @@ const bar=(n,z,s,note='')=>({n,z,s,loaded:0,left:null,x:0,note});
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join('');
 const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fresh=()=>JSON.parse(JSON.stringify({v:4,id:newId(),f:hoy(),ev:'',g:300,dr:80,mg:10,prod:PROD,drinks:DR,stock:PROD.map(()=>null),z:{out:{h:2,t:1,m:{1:30,6:30,7:20,3:20}},in:{h:5,t:.8,m:{0:35,12:5,2:15,3:15,4:10,5:10,6:10}}},bars:[bar('Cóctel 1','out',{1:50,6:50,7:50,3:50}),bar('Cóctel 2','out',{1:50,6:50,7:50,3:50}),bar('Fiesta','in',{0:100,12:100,2:100,3:100,4:100,5:100,6:100})],mv:[],bod:null,al:[],adj:''}));
+// Agrega a lo guardado los copetes y tragos nuevos de la lista. Van al final: no mueve ni borra lo contado.
+function upd(s){const N=x=>String(x).toLowerCase(),uses=k=>s.drinks.some(d=>d.r[k]>0);
+ for(const P of PROD){const o=s.prod.find(p=>N(p.n)===N(P.n));if(!o){s.prod.push({...P});s.stock.push(null)}else if(o.k!==P.k&&[20,23,24,26].includes(o.k)&&!uses(o.k)){o.k=P.k;o.c=P.c}}
+ for(const D of DR)if(!s.drinks.some(d=>N(d.n)===N(D.n)))s.drinks.push({n:D.n,r:{...D.r}});return s}
 let nosave=0,last='',S=fresh(),hist=[],tab='inv',cat='Espumante',find='',sheet=null,tm;
 const fmt=x=>String(Math.round(x*10)/10).replace('.',','),num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?Math.round(n*10)/10:0};
 const sum=a=>a.reduce((x,y)=>x+y,0),r1=x=>Math.round(x*10)/10,low=s=>esc(s.toLowerCase());
@@ -130,8 +136,9 @@ function setShare(d,b,v){const o=at(S.bars[b].z,d).filter(i=>i!==b),t=sum(o.map(
 function serve(b,d,pct,part){const z=S.bars[b].z,n=at(z,d).filter(i=>i!==b).length,old=S.z[z].m[d]||0;setShare(d,b,n?(part<100?part:r2(100/(n+1))):100);setMix(z,{[d]:Math.max(old,pct)})}
 const where=(b,d)=>{const o=at(S.bars[b].z,d).filter(i=>i!==b);return o.length?`También en ${o.map(nm).join(', ')}`:`Solo en esta barra${S.bars[b].z==='out'&&at('in',d).length||S.bars[b].z==='in'&&at('out',d).length?' en este sector':''}`};
 // Parte del tipo que cubre cada marca, según lo contado. Sin conteo, todo va a la primera marca del tipo.
-const sib=k=>ids().filter(p=>S.prod[p].k===k);
-const wt=p=>{const L=sib(S.prod[p].k),t=sum(L.map(i=>(S.stock[i]||0)*S.prod[i].z));return t?(S.stock[p]||0)*S.prod[p].z/t:L[0]===p?1:0};
+const sib=k=>{const L=ids().filter(p=>S.prod[p].k===k),F=L.filter(p=>S.pf?.includes(S.prod[p].n));return F.length?F:L}; // si el menú trae marcas, solo cuentan esas
+const norec=b=>list(b).filter(d=>!Object.keys(S.drinks[d].r).length);
+const wt=p=>{const L=sib(S.prod[p].k),t=sum(L.map(i=>(S.stock[i]||0)*S.prod[i].z));return !L.includes(p)?0:t?(S.stock[p]||0)*S.prod[p].z/t:L[0]===p?1:0};
 const kparts=(b,k)=>list(b).filter(d=>S.drinks[d].r[k]>0).map(d=>({d,t:bt(b,d),all:dz(S.bars[b].z,d),ml:S.drinks[d].r[k]}));
 const parts=(b,p)=>wt(p)?kparts(b,S.prod[p].k):[];
 const base=(b,p)=>sum(parts(b,p).map(x=>x.t*x.ml))*wt(p)/S.prod[p].z; // uso esperado, sin margen
@@ -225,12 +232,12 @@ function open(kind,b,x){const sig=kind+b+'/'+x,keep=sig===prev&&$('dlg').open;pr
 ${un.length?`<label for="ad">Agregar trago</label><select id="ad"><option value="">Elegir</option>${un.map(i=>`<option value="${i}">${esc(S.drinks[i].n)}</option>`).join('')}</select>`:''}<div class="acts">${go('Crear un trago nuevo','rec','-1/'+b,'')}${L.length?go('Ajustar con un matrimonio real','realf',b,''):''}${live().length>1?go('Quitar esta barra','delbar',b,''):''}</div>`,L.length?go('Ver cuánto cargar','bar',b):'')}
  if(kind==='dem')return sh(esc(S.drinks[b].n),`<p class="big">${Math.round(dtot(b))} tragos</p><p>En todo el matrimonio.</p>${['out','in'].filter(z=>zone(z).length).map(z=>{const A=at(z,b);return `<h3>${z==='out'?'Afuera':'Adentro'}</h3>${A.length?`<p class="s">${Math.round(ztot(z))} tragos ${ZN[z]} × ${fmt(pctOf(z,b)*100)}% = ${Math.round(dz(z,b))}</p>${row('De cada 100 tragos, cuántos son este','Los demás se ajustan solos',step('dm'+z,pctOf(z,b)*100,1,'porcentaje '+ZN[z]))}`:'<p class="s">No se sirve en este sector. Súbelo en una barra para agregarlo.</p>'}
 ${zone(z).map(i=>row(nm(i),S.bars[i].s[b]>0?`Sale el ${fmt(shr(i,b)*100)}%, unos ${Math.round(bt(i,b))} tragos`:'No lo sirve',step('ds'+i,shr(i,b)*100,5,'parte en '+S.bars[i].n))).join('')}${zone(z).length>1?`<label for="so${z}">Que salga solo en</label><select id="so${z}"><option value="">Varias barras</option>${zone(z).map(i=>`<option value="${i}" ${A.length===1&&A[0]===i?'selected':''}>${nm(i)}</option>`).join('')}</select>`:''}`}).join('')}
-<h3>Receta</h3><p>${Object.keys(S.drinks[b].r).map(p=>KD[p].n+' '+fmt(S.drinks[b].r[p])+(p==11?' g':' ml')).join(', ')}</p><div class="acts">${go('Editar receta','rec',b,'')}</div>`,x===undefined?'':go('Volver a '+nm(x),'edit',x));
+<h3>Receta</h3><p>${!Object.keys(S.drinks[b].r).length?'<span class="warn">Falta la receta. Mientras tanto, sus botellas no están en el cálculo.</span>':Object.keys(S.drinks[b].r).map(p=>KD[p].n+' '+fmt(S.drinks[b].r[p])+(p==11?' g':' ml')).join(', ')}</p><div class="acts">${go('Editar receta','rec',b,'')}</div>`,x===undefined?'':go('Volver a '+nm(x),'edit',x));
  if(kind==='realf'){const B=x??b,P=KD.map((_,k)=>k).filter(k=>k!==11&&(B<0?live():[B]).some(i=>kparts(i,k).length)).sort((p,q)=>(q===6)-(p===6));return sh('Ajustar con datos reales',`<p>Con lo que se usó en un matrimonio, el programa corrige cuánto se piden los tragos que llevan ese producto.</p><label for="rb">Dónde se usó</label><select id="rb"><option value="-1">En todo el matrimonio</option>${live().filter(i=>list(i).length).map(i=>`<option value="${i}" ${i===B?'selected':''}>Solo en ${nm(i)}</option>`).join('')}</select><label for="rp">Producto</label><select id="rp">${P.map(p=>`<option value="${p}">${KD[p].n}, estimado ahora ${fmt(expd(B,p))}</option>`).join('')}</select>${row('Cuánto se usó','Sin lo que sobró',step('ru',0,1,'cuánto se usó'))}${row('Invitados de ese matrimonio','',step('rg',S.g,50,'invitados de ese matrimonio'))}`,go('Ajustar la estimación','real',B))}
  if(kind==='rec'){const [i,bb]=String(b).split('/'),d=S.drinks[i],e=d?Object.entries(d.r):[];while(e.length<4)e.push(['','']);return sh(d?'Receta de '+low(d.n):'Crear un trago',`${d?'':'<label for="dn">Nombre</label><input class="tx" id="dn" maxlength="40">'}<p>Cantidad por trago, en ml. El hielo va en gramos.</p>${e.map((v,k)=>`<div class="ing"><select id="ip${k}" aria-label="Producto ${k+1}"><option value="">Nada</option>${KD.map((k,p)=>`<option value="${p}" ${String(p)===v[0]?'selected':''}>${k.n}</option>`).join('')}</select><input id="iq${k}" class="tx" inputmode="decimal" aria-label="Cantidad ${k+1}" value="${v[1]===''?'':fmt(v[1])}"></div>`).join('')}`,`<button class="go" data-a="saverec" data-b="${b}">Guardar receta</button>`)}
  const X=S.bars[b];
  if(kind==='bar'&&!X.loaded){const L=ids().filter(p=>parts(b,p).length);if(!L.length)return open('edit',b);const u=uncounted().filter(p=>L.includes(p)).length,cut=!u&&L.some(p=>sug(b,p)<need(b,p));
-  return sh('Cargar '+nm(b),`<p class="big">${Math.round(tragos(b))} tragos</p><p>Es lo estimado para ${S.g} invitados. ${u?'Primero hay que contar la bodega.':'Puedes cambiar cada cantidad antes de cargar.'}</p>${cut?'<p class="warn">La bodega no alcanza. Lo que hay se repartió en proporción entre las barras que faltan por cargar.</p>':''}<div class="acts">${go('Cambiar la estimación','edit',b,'')}</div>`+L.map(p=>{const n=need(b,p),s=u?n:sug(b,p);return `<div class="row"><div><b>${esc(S.prod[p].n)}</b><span class="s">${esc(S.prod[p].u)}${u?'':'. Bodega: '+fmt(stock(p))}<br>Uso esperado: ${fmt(base(b,p))}. Con margen: ${n}${s<n?`. <span class="warn">Necesita ${n}</span>`:''}</span>${why(b,p)}</div>${u?`<b class="q">${n}</b>`:step('q'+p,s,1,S.prod[p].n,stock(p))}</div>`}).join(''),u?go('Ir al inventario','toinv'):go('Cargar '+nm(b),'load',b))}
+  return sh('Cargar '+nm(b),`<p class="big">${Math.round(tragos(b))} tragos</p><p>Es lo estimado para ${S.g} invitados. ${u?'Primero hay que contar la bodega.':'Puedes cambiar cada cantidad antes de cargar.'}</p>${cut?'<p class="warn">La bodega no alcanza. Lo que hay se repartió en proporción entre las barras que faltan por cargar.</p>':''}<div class="acts">${go('Cambiar la estimación','edit',b,'')}</div>`+(norec(b).length?`<p class="warn">Sin receta, no sumados: ${norec(b).map(d=>esc(S.drinks[d].n)).join(', ')}. Agrégala en "Cambiar la estimación".</p>`:'')+L.map(p=>{const n=need(b,p),s=u?n:sug(b,p);return `<div class="row"><div><b>${esc(S.prod[p].n)}</b><span class="s">${esc(S.prod[p].u)}${u?'':'. Bodega: '+fmt(stock(p))}<br>Uso esperado: ${fmt(base(b,p))}. Con margen: ${n}${s<n?`. <span class="warn">Necesita ${n}</span>`:''}</span>${why(b,p)}</div>${u?`<b class="q">${n}</b>`:step('q'+p,s,1,S.prod[p].n,stock(p))}</div>`}).join(''),u?go('Ir al inventario','toinv'):go('Cargar '+nm(b),'load',b))}
  if(kind==='bar'){const main=zone('in').find(i=>i!==b&&S.bars[i].loaded&&!S.bars[i].left),L=ids().filter(p=>net(b,p)>0||X.left?.[p]>0||parts(b,p).length);
   return sh(nm(b),`<div class="acts">${X.left?`<p>Ya se contó lo que quedó aquí.</p>${sum(Object.values(X.left))>0?`${X.z==='out'&&main!==undefined?`<button class="go" data-a="all" data-b="${b}" data-to="${main}">Mandar todo lo que quedó a ${nm(main)}</button>`:''}<button data-a="all" data-b="${b}" data-to="-1">Devolver todo a bodega</button>`:''}`:go('Contar lo que quedó','count',b)}${go('Mover un producto','mv',b,'')}</div>
 <h3>${X.left?'Quedó':'Recibió hasta ahora'}</h3>${L.map(p=>{const a=S.al.findIndex(a=>a.b===b&&a.p===p);return row(esc(S.prod[p].n),`${fmt(have(b,p))} ${esc(S.prod[p].u)}`,X.left?'':a>=0?`<button data-a="fix" data-b="${a}">Resolver</button>`:`<button data-a="low" data-b="${b}" data-p="${p}" aria-label="Queda poco de ${esc(S.prod[p].n)}">Queda poco</button>`)}).join('')}`)}
@@ -293,7 +300,7 @@ async function giveExcel(){const d=new Date(),f=new File([excel()],`Inventario A
 const KM=K+'-planilla';let M={url:'',key:'',ver:{},dirty:0,at:''},busy=0,tick=0,msg='';
 try{M={...M,...JSON.parse(localStorage.getItem(KM)||'{}')}}catch(e){}
 const saveM=()=>{try{localStorage.setItem(KM,JSON.stringify(M))}catch(e){}};
-const full=()=>counted()||S.mv.length>0;
+const full=()=>counted()||S.mv.length>0||!!S.mn;
 const syTxt=()=>!M.url?'Guardado solo en este celular.':msg||(M.dirty&&full()?'Hay cambios por guardar en la planilla.':M.at?'Guardado en la planilla a las '+M.at+'.':'Conectado a la planilla.');
 const sy=m=>{msg=m||'';const e=$('sy');if(e)e.textContent=syTxt()};
 function touched(){if(!M.url)return;M.dirty=1;saveM();sy();clearTimeout(tick);tick=setTimeout(()=>push(),1500)}
@@ -301,7 +308,7 @@ async function call(o){const c=new AbortController(),t=setTimeout(()=>c.abort(),
 // Lo que llega de la planilla se revisa antes de usarlo
 function take(s,ver){if(!ok(s)||!s.z||!Array.isArray(s.prod)||typeof s.id!=='string')return false;const cl=x=>String(x).replace(/[<>&"]/g,'');
  s.prod=s.prod.map(p=>({n:String(p.n),k:KD[p.k]?+p.k:26,z:+p.z||750,c:/^#\w{6}$/.test(p.c)?p.c:'#999999',u:cl(p.u)}));s.g=+s.g||300;s.mv.forEach(m=>{m.t=cl(m.t);for(const k in m.q)m.q[k]=+m.q[k]||0});s.stock=s.stock.map(x=>x===null?null:+x||0);
- S=s;hist=[];last=JSON.stringify(S);try{localStorage.setItem(K,last)}catch(e){}M.ver[S.id]=ver;M.dirty=0;M.at=new Date().toTimeString().slice(0,5);saveM();if($('dlg').open)close();draw();return true}
+ S=upd(s);hist=[];last=JSON.stringify(S);try{localStorage.setItem(K,last)}catch(e){}M.ver[S.id]=ver;M.dirty=0;M.at=new Date().toTimeString().slice(0,5);saveM();if($('dlg').open)close();draw();return true}
 async function push(){if(!M.url||busy||!M.dirty||!full()||$('ask').open)return;clearTimeout(tick);busy=1;sy('Guardando en la planilla…');const sent=last,id=S.id;let again=0;
  try{const [R,I,B,V]=book(),a=await call({accion:'guardar',id,version:M.ver[id]||0,nombre:S.ev,fecha:S.f,invitados:S.g,datos:S,tablas:{Inventario:plain(I),Barras:plain(B),Movimientos:plain(V)}});
   if(a.ok){M.ver[id]=a.version;M.at=new Date().toTimeString().slice(0,5);if(last===sent)M.dirty=0;else again=1;saveM();sy()}
@@ -318,6 +325,21 @@ async function pull(first){if(!M.url||busy||$('dlg').open||$('ask').open||(M.dir
  busy=0;saveM();if(M.dirty)push()}
 function link(){const m=location.hash.match(/^#conectar=(.+)$/);if(!m)return false;history.replaceState(null,'',location.pathname);let u,k;try{[u,k]=decodeURIComponent(m[1]).split('|')}catch(e){}
  if(!LINK.test(u||'')||!k)return false;M={...M,url:u,key:k,ver:{},at:'',dirty:full()?1:0};saveM();return true}
+// Un link #menu= trae la carta de un matrimonio (invitados, barras, tragos). Los datos van en el link, no en este archivo.
+function menuLink(){const m=location.hash.match(/^#menu=([\w-]{1,12000})$/);if(!m)return null;history.replaceState(null,'',location.pathname);
+ try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return o.v===1&&Array.isArray(o.b)&&o.b.length&&o.b.length<=8&&o.m?o:null}catch(e){return null}}
+async function useMenu(o){if(!o)return toast('Ese link de menú no sirve');if(S.mv.length)return toast('Ya hay barras cargadas. El menú se usa antes de cargar.');
+ const T=x=>String(x??'').replace(/[<>&"]/g,'').trim().slice(0,40),n=(x,d,a,b)=>{x=+x;return isFinite(x)&&x>=a&&x<=b?x:d},N=x=>T(x).toLowerCase(),kd=x=>KD.findIndex(k=>k.n===x),Z=['out','in'];
+ const B=o.b.map(b=>({n:T(b[0])||'Barra',z:Z.includes(b[1])?b[1]:'in',d:(b[2]||[]).slice(0,40)}));
+ if(!await ask(`¿Preparar la app con este menú? ${n(o.g,S.g,10,5000)} invitados y estas barras: ${B.map(b=>b.n).join(', ')}. Tu conteo no se borra.${M.url?'':' Ojo: aquí la app no está conectada a la planilla.'}`))return;
+ if(S.mv.length)return;tab='mapa';act('Menú listo',()=>{
+  for(const [a,k,z] of (o.p||[]).slice(0,60)){const i=kd(k);if(i>=0&&T(a)&&!S.prod.some(p=>N(p.n)===N(a))){S.prod.push(mk(T(a),i,n(z,750,1,20000)));S.stock.push(null)}}
+  for(const [a,q] of (o.k||[]).slice(0,60)){if(!T(a))continue;const c={};for(const k in q){const i=kd(k),v=n(q[k],0,.1,5000);if(i>=0&&v)c[i]=v}const x=S.drinks.find(d=>N(d.n)===N(a));if(!x)S.drinks.push({n:T(a),r:c});else if(Object.keys(c).length)x.r=c}
+  const di=a=>S.drinks.findIndex(d=>N(d.n)===N(a));
+  S.g=n(o.g,S.g,10,5000);if(/^\d{4}-\d\d-\d\d$/.test(o.d))S.f=o.d;
+  S.bars=B.map(b=>bar(b.n,b.z,Object.fromEntries(b.d.map(di).filter(i=>i>=0).map(i=>[i,r2(100/B.filter(x=>x.z===b.z&&x.d.map(di).includes(i)).length)]))));
+  for(const z of Z){S.z[z].h=n(o.h?.[z],S.z[z].h,.1,24);S.z[z].t=n(o.t?.[z],S.z[z].t,.1,10);const e=Object.entries(o.m[z]||{}).map(([a,v])=>[di(a),n(v,0,.1,100)]).filter(([i,v])=>i>=0&&v&&at(z,i).length),t=sum(e.map(x=>x[1]));S.z[z].m=Object.fromEntries(e.map(([i,v])=>[i,r2(v*100/t)]))}
+  S.pf=(o.f||[]).slice(0,80).map(T);S.al=[];S.bod=null;S.adj='';S.mn=1});scrollTo(0,0)}
 const LINK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const resumen=()=>{const o=CATS.map(c=>[c,ids().filter(p=>KD[S.prod[p].k].c===c&&stock(p)>0)]).filter(x=>x[1].length);return o.length?`Inventario${S.ev?' '+S.ev:''}\n\n`+o.map(([c,L])=>c+'\n'+L.map(p=>`${S.prod[p].n}: ${fmt(stock(p))}`).join('\n')).join('\n\n'):''};
 const A={
@@ -355,10 +377,11 @@ document.addEventListener('change',e=>{const t=e.target,X=sheet&&sheet[0]==='edi
  if(t.id==='cq')setCur(sheet[1],t.value.trim()===''?null:num(t.value));else if(t.id==='ev'){S.ev=t.value.trim();save()}else if(t.id==='ef'){S.f=t.value||hoy();save()}else if(X&&t.id==='bn'){X.n=t.value.trim()||X.n;save();draw()}else if(X&&t.id==='bz'){const b=sheet[1],L=list(b).map(d=>[d,S.z[X.z].m[d]||10]);L.forEach(([d])=>setShare(d,b,0));setMix(X.z);X.z=t.value;L.forEach(([d,p])=>serve(b,d,p,100));save();draw()}else if(X&&t.id==='ad'&&t.value!==''){serve(sheet[1],t.value,S.z[X.z].m[t.value]?0:10,100);save();draw()}else if(/^so/.test(t.id)&&t.value!==''){const d=sheet[1],b=+t.value,z=S.bars[b].z,had=at(z,d).length;setShare(d,b,100);setMix(z,had?{}:{[d]:10});save();draw()}else if(t.id==='rb'){open('realf',-1,+t.value)}else if(t.matches('.st input'))setv(t)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){find=e.target.value;$('il').innerHTML=ilist()}});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();close();draw()});
-try{const s=JSON.parse(localStorage.getItem(K));if(ok(s)){S=s;S.id=S.id||newId();S.f=S.f||hoy()}last=ok(s)&&s.id&&s.f?JSON.stringify(S):''}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(K));if(ok(s)){S=upd(s);S.id=S.id||newId();S.f=S.f||hoy()}last=ok(s)&&s.id&&s.f?JSON.stringify(S):''}catch(e){}
 {const d=M.dirty;save();if(!d){M.dirty=0;clearTimeout(tick)}}
-const nuevoLink=link();draw();
-if(M.url){pull(nuevoLink);if(M.dirty&&!nuevoLink)push();addEventListener('online',()=>push());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')M.dirty?push():pull()});setInterval(()=>M.dirty?push():pull(),60000)}
-addEventListener('hashchange',()=>{if(/^#conectar=/.test(location.hash))location.reload()});
+const nuevoLink=link(),hayMenu=/^#menu=/.test(location.hash),menuNuevo=menuLink();draw();let traer=null;
+if(M.url){traer=pull(nuevoLink);if(M.dirty&&!nuevoLink)push();addEventListener('online',()=>push());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')M.dirty?push():pull()});setInterval(()=>M.dirty?push():pull(),60000)}
+if(hayMenu)Promise.race([traer,new Promise(r=>setTimeout(r,traer?6000:0))]).then(()=>useMenu(menuNuevo));
+addEventListener('hashchange',()=>{if(/^#(conectar|menu)=/.test(location.hash))location.reload()});
 if('serviceWorker'in navigator&&isSecureContext&&!window.claude&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>

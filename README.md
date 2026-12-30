@@ -15,3 +15,7 @@ App para el celular que cuenta los copetes de la bodega, calcula cuánto cargar 
 4. Vuelve a la planilla, recárgala y usa el menú Inventario > Conectar un celular. Pega la URL y abre en el celular el link que aparece.
 
 El link de conexión lleva la clave. No lo subas aquí ni lo publiques: quien lo tenga puede ver y cambiar el inventario. Para anularlo, usa Inventario > Cambiar la clave.
+
+## Cargar la carta de un matrimonio
+
+Un link que termina en `#menu=...` prepara la app con los invitados, las barras y los tragos de un evento, sin borrar lo contado. Los datos van en el link, no en este repositorio, así que se manda en privado. Solo sirve antes de cargar la primera barra.
