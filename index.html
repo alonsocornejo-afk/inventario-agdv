@@ -56,6 +56,7 @@ summary{min-height:32px;padding-top:5px;font-size:14px;color:var(--link);cursor:
 .ing{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;margin-top:8px;align-items:center}.ing .tx{margin:0}
 .brand{display:grid;gap:10px;max-width:calc(100% - 96px)}#logo{margin:0;flex:none}#logo img{display:block;height:34px;width:auto}#ev{flex:1;background:none;border:0;border-bottom:1px solid currentColor;border-radius:0;height:44px;font-size:16px;color:inherit}#ev::placeholder{color:inherit;opacity:.75}[hidden]{display:none!important}
 dialog#ask{width:min(340px,calc(100% - 32px));height:auto;margin:auto;padding:20px;border-radius:14px}#ask .two{margin-top:18px}#ask .go{min-height:44px}#ask::backdrop{background:#000a}
+.sync{margin-block:10px}.sync .go{margin-top:6px}#ef{-webkit-appearance:none;appearance:none;margin-bottom:10px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 4px;padding:4px 16px 8px;scrollbar-width:none}.chips button{flex:none;border-radius:22px}.chips [aria-pressed=true]{background:var(--red);color:var(--on)}
 .nm{flex:1;text-align:left;background:none;padding:0;font-weight:400}.nm .s{display:block}
 @media(min-width:620px){.spot svg{height:120px}}
@@ -97,8 +98,10 @@ const TYPE={mex:['Mexicana','in',{9:[4.5,100],10:[3.5,100],11:[2,100]}],spritz:[
 const NOTE={spritz:'Punto de partida según lo que recuerda un bartender de un matrimonio: unas 12 botellas de espumante solo en esta barra. Falta confirmar cuántos invitados hubo; por ahora supone 300.',mex:'Punto de partida supuesto, todavía sin datos reales.'};
 const bar=(n,z,s,note='')=>({n,z,s,loaded:0,left:null,x:0,note});
 // z = sectores: horas, tragos por persona cada hora y % de los tragos (m). En cada barra, s = % de ese trago que sale ahí.
-const fresh=()=>JSON.parse(JSON.stringify({v:4,ev:'',g:300,dr:80,mg:10,prod:PROD,drinks:DR,stock:PROD.map(()=>null),z:{out:{h:2,t:1,m:{1:30,6:30,7:20,3:20}},in:{h:5,t:.8,m:{0:35,12:5,2:15,3:15,4:10,5:10,6:10}}},bars:[bar('Cóctel 1','out',{1:50,6:50,7:50,3:50}),bar('Cóctel 2','out',{1:50,6:50,7:50,3:50}),bar('Fiesta','in',{0:100,12:100,2:100,3:100,4:100,5:100,6:100})],mv:[],bod:null,al:[],adj:''}));
-let nosave=0,S=fresh(),hist=[],tab='inv',cat='Espumante',find='',sheet=null,tm;
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join('');
+const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fresh=()=>JSON.parse(JSON.stringify({v:4,id:newId(),f:hoy(),ev:'',g:300,dr:80,mg:10,prod:PROD,drinks:DR,stock:PROD.map(()=>null),z:{out:{h:2,t:1,m:{1:30,6:30,7:20,3:20}},in:{h:5,t:.8,m:{0:35,12:5,2:15,3:15,4:10,5:10,6:10}}},bars:[bar('Cóctel 1','out',{1:50,6:50,7:50,3:50}),bar('Cóctel 2','out',{1:50,6:50,7:50,3:50}),bar('Fiesta','in',{0:100,12:100,2:100,3:100,4:100,5:100,6:100})],mv:[],bod:null,al:[],adj:''}));
+let nosave=0,last='',S=fresh(),hist=[],tab='inv',cat='Espumante',find='',sheet=null,tm;
 const fmt=x=>String(Math.round(x*10)/10).replace('.',','),num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?Math.round(n*10)/10:0};
 const sum=a=>a.reduce((x,y)=>x+y,0),r1=x=>Math.round(x*10)/10,low=s=>esc(s.toLowerCase());
 const live=()=>S.bars.map((b,i)=>b.x?-1:i).filter(i=>i>=0),zone=z=>live().filter(i=>S.bars[i].z===z);
@@ -138,7 +141,7 @@ const pend=p=>sum(live().filter(b=>!S.bars[b].loaded).map(b=>need(b,p)));
 const sug=(b,p)=>{const n=need(b,p),h=stock(p),t=pend(p);return t>h?Math.floor(n*h/t+1e-9):n};
 const active=()=>ids().filter(p=>stock(p)>0||moved(-1,p,'from')||live().some(b=>parts(b,p).length));
 const counted=()=>S.stock.some(x=>x!==null),uncounted=()=>counted()?[]:active();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){nosave=1}};
+const save=()=>{const t=JSON.stringify(S);try{if(t===last)return;localStorage.setItem(K,t)}catch(e){nosave=1}last=t;touched()};
 const ok=s=>s&&s.prod&&s.drinks&&s.bars&&s.mv&&s.stock;
 function act(msg,f){hist.push(JSON.stringify(S));f();save();draw();toast(msg,1)}
 function toast(m,u){const t=$('toast');t.innerHTML=`<span>${m}</span>${u?'<button id="undo">Deshacer</button>':''}`;t.hidden=false;const d=$('dlg');(d.open?d:document.body).append(t);clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,4500)}
@@ -172,10 +175,11 @@ const strip=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function ilist(){const q=strip(find.trim()),L=ids().filter(p=>q?strip(S.prod[p].n+' '+KD[S.prod[p].k].n+' '+KD[S.prod[p].k].c).includes(q):cat==='Contados'?stock(p)>0:KD[S.prod[p].k].c===cat);
  return L.map(p=>`<div class="row"><button class="nm" data-a="prod" data-b="${p}"><b>${esc(S.prod[p].n)}</b><span class="s">${esc(S.prod[p].u)}</span></button>${step('i'+p,S.stock[p]===null?null:stock(p),1,S.prod[p].n)}</div>`).join('')||`<p>${q?'No está ese producto. Agrégalo abajo.':'Todavía no cuentas nada.'}</p>`}
 function inv(){return `<div class="w"><h2>Inventario</h2><p class="s" id="it">${tot()}</p>${S.mv.length?'<p class="s">Muestra lo que queda en la bodega después de cargar las barras.</p>':''}
+<div class="sync"><p id="sy" class="s">${syTxt()}</p>${M.url?go('Guardar en la planilla','sync','','go'):''}</div><label for="ef">Fecha del matrimonio</label><input class="tx" id="ef" type="date" value="${esc(S.f)}">
 <input class="tx" id="q" type="search" placeholder="Buscar copete" aria-label="Buscar copete" value="${esc(find)}">
 <div class="chips" role="group" aria-label="Categorías">${['Contados',...CATS].map(c=>`<button data-a="cat" data-b="${c}" aria-pressed="${c===cat&&!find}">${c}</button>`).join('')}</div>
 <div id="il">${ilist()}</div><div class="acts">${go('Bajar Excel','xls')}${go('Agregar otro copete','newprod','','')}${go('Enviar como texto','share','','')}</div>
-${nosave?'<p class="warn">Aquí el conteo no queda guardado. Baja el Excel antes de cerrar.</p>':'<p class="s">Todo queda guardado en este celular. Si lo abres en otro, parte vacío.</p>'}<div class="acts">${go('Empezar otro matrimonio','nuevo','','')}${go('Borrar todo','reset','','')}</div></div>`}
+${nosave?'<p class="warn">Aquí el conteo no queda guardado. Baja el Excel antes de cerrar.</p>':''}<div class="acts">${go('Empezar otro matrimonio','nuevo','','')}${go('Borrar todo','reset','','')}${M.url?go('Desconectar la planilla','unlink','',''):''}</div></div>`}
 const movs=()=>`<h3>Registro</h3>${S.mv.length?[...S.mv].reverse().map(m=>row(`${place(m.from)} a ${place(m.to)}`,Object.keys(m.q).map(p=>fmt(m.q[p])+' '+esc(S.prod[p].n)).join(', '),`<span>${m.t}</span>`)).join(''):'<p>Todavía no sale nada de la bodega.</p>'}`;
 const zrow=z=>`<h3>${z==='out'?'Afuera':'Adentro'}: unos ${Math.round(ztot(z))} tragos</h3>${row('Horas','',step('zh'+z,S.z[z].h,.5,'horas '+ZN[z]))}${row('Tragos por persona cada hora','',step('zt'+z,S.z[z].t,.1,'tragos por hora '+ZN[z]))}`;
 function calc(){const ds=S.drinks.map((_,d)=>d),on=ds.filter(d=>dtot(d)>0).sort((a,b)=>dtot(b)-dtot(a)),off=ds.filter(d=>!on.includes(d));
@@ -259,7 +263,7 @@ function sheetXml({rows,st,w,head,filter}){const col=i=>String.fromCharCode(65+i
   if(v.f!==undefined)return typeof v.v==='string'?`<c${a} t="str"><f>${xe(v.f)}</f><v>${xe(v.v)}</v></c>`:`<c${a}><f>${xe(v.f)}</f><v>${v.v}</v></c>`;
   return typeof v==='number'?`<c${a}><v>${v}</v></c>`:`<c${a} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0">${head?`<pane ySplit="${head}" topLeftCell="A${head+1}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((R,i)=>`<row r="${i+1}">${R.map((v,c)=>cell(v,i+1,c,st[i]??3)).join('')}</row>`).join('')}</sheetData>${filter?`<autoFilter ref="A${head}:${col(w.length-1)}${rows.length}"/>`:''}<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`}
-function excel(){const now=new Date(),fecha=`${now.getDate()}-${now.getMonth()+1}-${now.getFullYear()}`,seen={Bodega:1},bn={};live().forEach(b=>{let n=S.bars[b].n,k=2;while(seen[n])n=`${S.bars[b].n} (${k++})`;seen[n]=1;bn[b]=n});const pl=i=>i<0?'Bodega':bn[i]??S.bars[i].n;
+function book(){const now=new Date(),fecha=`${now.getDate()}-${now.getMonth()+1}-${now.getFullYear()}`,seen={Bodega:1},bn={};live().forEach(b=>{let n=S.bars[b].n,k=2;while(seen[n])n=`${S.bars[b].n} (${k++})`;seen[n]=1;bn[b]=n});const pl=i=>i<0?'Bodega':bn[i]??S.bars[i].n;
  const P=CATS.flatMap(c=>ids().filter(p=>KD[S.prod[p].k].c===c)),title=t=>[t+(S.ev?' · '+S.ev:'')];
  // Movimientos: una fila por producto movido. Las otras hojas suman desde aquí.
  const mv=S.mv.flatMap(m=>Object.keys(m.q).map(p=>[m.t,pl(m.from),pl(m.to),S.prod[p].n,m.q[p],{carga:'Carga inicial',falta:'Faltaba',traspaso:'Traspaso',sobrante:'Sobrante'}[m.kind]||m.kind]));
@@ -271,7 +275,9 @@ function excel(){const now=new Date(),fecha=`${now.getDate()}-${now.getMonth()+1
  const I={name:'Inventario',rows:[title('Inventario'),['Categoría','Producto','Envase','Conteo inicial','Salió a barras','Volvió a bodega','Debería haber','Conteo final','Diferencia','Se usó en barras','Stock actual'],...P.map((p,i)=>{const r=i+3,f=fin(p),h=stock(p);return[KD[S.prod[p].k].c,S.prod[p].n,S.prod[p].u,S.stock[p],F(sm('B'+r,'B','"Bodega"'),moved(-1,p,'from')),F(sm('B'+r,'C','"Bodega"'),moved(-1,p,'to')),F(`D${r}-E${r}+F${r}`,h),f,F(`IF(H${r}="","",H${r}-G${r})`,f===null?'':r1(f-h)),F(`SUMIFS(Barras!$F:$F,Barras!$B:$B,B${r})`,uso(p)),F(`IF(H${r}="",G${r},H${r})`,f??h)]})],st:[1,2],w:[14,32,24,14,14,15,14,13,12,16,13],head:2,filter:1};
  const n=P.length+2,cs=CATS.map((c,i)=>{const r=i+7,L=P.filter(p=>KD[S.prod[p].k].c===c),g=k=>`SUMIFS(Inventario!$${k}$3:$${k}$${n},Inventario!$A$3:$A$${n},A${r})`,t=f=>r1(sum(L.map(f)));return[c,F(g('D'),t(p=>S.stock[p]||0)),F(g('J'),t(uso)),F(g('I'),t(p=>fin(p)===null?0:fin(p)-stock(p))),F(g('K'),t(p=>fin(p)??stock(p)))]}),e=6+cs.length;
  const R={name:'Resumen',rows:[title('Inventario de barras AGDV'),['Fecha',fecha],['Invitados',S.g],['Diferencia = conteo final menos lo que debería haber en bodega. Negativo: falta.'],[],['Categoría','Conteo inicial','Se usó en barras','Diferencia','Stock actual'],...cs,['Total',...[1,2,3,4].map(i=>F(`SUM(${'ABCDE'[i]}7:${'ABCDE'[i]}${e})`,r1(sum(cs.map(x=>x[i].v)))))]],st:[1,0,0,0,0,2,...cs.map(()=>3),4],w:[24,16,18,14,16]};
- const X=[R,I,B,M],ns='http://schemas.openxmlformats.org/',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ return[R,I,B,M]}
+const plain=s=>s.rows.slice(s.head).map(r=>r.map(c=>c&&c.f!==undefined?c.v:c??''));
+function excel(){const X=book(),ns='http://schemas.openxmlformats.org/',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
  return zip([['[Content_Types].xml',`${hd}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${X.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
  ['_rels/.rels',`${hd}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
  ['xl/workbook.xml',`${hd}<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets>${X.map((s,i)=>`<sheet name="${s.name}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${X.map((s,i)=>s.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">${s.name}!$A$${s.head}:$${String.fromCharCode(64+s.w.length)}$${s.rows.length}</definedName>`:'').join('')}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
@@ -283,6 +289,36 @@ async function giveExcel(){const d=new Date(),f=new File([excel()],`Inventario A
  if(window.claude?.use){if(!dl)return toast('Aquí no se puede bajar el archivo');try{await dl.save({filename:f.name,data:f});toast('Excel listo')}catch(e){if(e.code!=='declined')toast('No se pudo bajar el Excel')}return}
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Excel descargado')}
+// ---- Planilla central. El link de conexión trae la dirección y la clave; quedan solo en este celular, nunca en el código ----
+const KM=K+'-planilla';let M={url:'',key:'',ver:{},dirty:0,at:''},busy=0,tick=0,msg='';
+try{M={...M,...JSON.parse(localStorage.getItem(KM)||'{}')}}catch(e){}
+const saveM=()=>{try{localStorage.setItem(KM,JSON.stringify(M))}catch(e){}};
+const full=()=>counted()||S.mv.length>0;
+const syTxt=()=>!M.url?'Guardado solo en este celular.':msg||(M.dirty&&full()?'Hay cambios por guardar en la planilla.':M.at?'Guardado en la planilla a las '+M.at+'.':'Conectado a la planilla.');
+const sy=m=>{msg=m||'';const e=$('sy');if(e)e.textContent=syTxt()};
+function touched(){if(!M.url)return;M.dirty=1;saveM();sy();clearTimeout(tick);tick=setTimeout(()=>push(),1500)}
+async function call(o){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(M.url,{method:'POST',body:JSON.stringify({clave:M.key,...o}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+// Lo que llega de la planilla se revisa antes de usarlo
+function take(s,ver){if(!ok(s)||!s.z||!Array.isArray(s.prod)||typeof s.id!=='string')return false;const cl=x=>String(x).replace(/[<>&"]/g,'');
+ s.prod=s.prod.map(p=>({n:String(p.n),k:KD[p.k]?+p.k:26,z:+p.z||750,c:/^#\w{6}$/.test(p.c)?p.c:'#999999',u:cl(p.u)}));s.g=+s.g||300;s.mv.forEach(m=>{m.t=cl(m.t);for(const k in m.q)m.q[k]=+m.q[k]||0});s.stock=s.stock.map(x=>x===null?null:+x||0);
+ S=s;hist=[];last=JSON.stringify(S);try{localStorage.setItem(K,last)}catch(e){}M.ver[S.id]=ver;M.dirty=0;M.at=new Date().toTimeString().slice(0,5);saveM();if($('dlg').open)close();draw();return true}
+async function push(){if(!M.url||busy||!M.dirty||!full()||$('ask').open)return;clearTimeout(tick);busy=1;sy('Guardando en la planilla…');const sent=last,id=S.id;let again=0;
+ try{const [R,I,B,V]=book(),a=await call({accion:'guardar',id,version:M.ver[id]||0,nombre:S.ev,fecha:S.f,invitados:S.g,datos:S,tablas:{Inventario:plain(I),Barras:plain(B),Movimientos:plain(V)}});
+  if(a.ok){M.ver[id]=a.version;M.at=new Date().toTimeString().slice(0,5);if(last===sent)M.dirty=0;else again=1;saveM();sy()}
+  else if(a.conflicto){sy('Otro celular guardó cambios.');if(await ask('Otro celular guardó cambios en este matrimonio. ¿Traer lo de la planilla? Si cancelas, queda lo de este celular y reemplaza lo otro.')){if(!take(a.datos,a.version))sy('No se pudo leer la planilla.')}else{M.ver[id]=a.version;saveM();again=1}}
+  else sy(a.error==='clave'?'La clave ya no sirve. Pide un link nuevo para conectar.':'La planilla no aceptó los datos. Se intenta de nuevo más rato.')}
+ catch(e){sy('Sin conexión con la planilla. Queda guardado aquí y se envía después.')}
+ busy=0;if(again)setTimeout(push,300)}
+async function pull(first){if(!M.url||busy||$('dlg').open||$('ask').open||(M.dirty&&!first))return;busy=1;
+ try{const a=await call({accion:'leer'});if(a.error)sy(a.error==='clave'?'La clave no sirve. Pide un link nuevo para conectar.':'La planilla está ocupada.');
+  else if(a.vacio)sy();
+  else if(first&&full()&&a.id!==S.id){if(await ask(`En la planilla ya hay un matrimonio${a.datos?.ev?' ('+a.datos.ev+')':''}. ¿Abrirlo aquí? Se borra lo contado en este celular. Si cancelas, lo de este celular se guarda como otro matrimonio.`))take(a.datos,a.version);else M.dirty=1}
+  else if(!M.dirty||!full()){if(first||a.id!==S.id||a.version>(M.ver[a.id]||0)){if(!$('dlg').open&&!(document.activeElement&&/^(i\d|q$|ev$|ef$)/.test(document.activeElement.id)))take(a.datos,a.version)}else sy()}}
+ catch(e){sy('Sin conexión con la planilla. Queda guardado aquí y se envía después.')}
+ busy=0;saveM();if(M.dirty)push()}
+function link(){const m=location.hash.match(/^#conectar=(.+)$/);if(!m)return false;history.replaceState(null,'',location.pathname);let u,k;try{[u,k]=decodeURIComponent(m[1]).split('|')}catch(e){}
+ if(!LINK.test(u||'')||!k)return false;M={...M,url:u,key:k,ver:{},at:'',dirty:full()?1:0};saveM();return true}
+const LINK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const resumen=()=>{const o=CATS.map(c=>[c,ids().filter(p=>KD[S.prod[p].k].c===c&&stock(p)>0)]).filter(x=>x[1].length);return o.length?`Inventario${S.ev?' '+S.ev:''}\n\n`+o.map(([c,L])=>c+'\n'+L.map(p=>`${S.prod[p].n}: ${fmt(stock(p))}`).join('\n')).join('\n\n'):''};
 const A={
  tab(d){tab=d.b;draw();scrollTo(0,0)},close(){close();draw()},
@@ -293,7 +329,9 @@ const A={
  addprod(){const n=$('pn').value.trim(),z=num($('pz').value),k=+$('pk').value;if(!n||!z)return toast('Falta el nombre o el tamaño');if(S.prod.some(p=>strip(p.n)===strip(n)))return toast('Ese producto ya está en la lista');close();act('Producto agregado',()=>{S.prod.push(mk(n,k,z));S.stock.push(null);cat=KD[k].c;find=''})},
  async share(){const t=resumen();if(!t)return toast('Primero cuenta algo');if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resumen copiado')}catch(e){toast('No se pudo compartir')}},
  xls(){giveExcel()},
- async nuevo(){if(!await ask('¿Empezar otro matrimonio? Lo que quedó en bodega y barras pasa a ser el inventario inicial. Se borra el registro de este.'))return;tab='inv';act('Listo para el próximo matrimonio',()=>{S.stock=S.stock.map((s,p)=>s===null?null:r1((S.bod?S.bod[p]??stock(p):stock(p))+sum(live().map(b=>S.bars[b].left?.[p]??0))));S.mv=[];S.al=[];S.bod=null;S.ev='';S.bars.forEach(b=>{b.loaded=0;b.left=null})});scrollTo(0,0)},
+ sync(){M.dirty=1;if(!full())return toast('Primero cuenta algo');push()},
+ async unlink(){if(!await ask('¿Desconectar este celular de la planilla? Lo guardado en la planilla no se borra.'))return;M={url:'',key:'',ver:{},dirty:0,at:''};msg='';saveM();draw()},
+ async nuevo(){if(!await ask('¿Empezar otro matrimonio? Lo que quedó en bodega y barras pasa a ser el inventario inicial. Se borra el registro de este.'))return;tab='inv';act('Listo para el próximo matrimonio',()=>{S.stock=S.stock.map((s,p)=>s===null?null:r1((S.bod?S.bod[p]??stock(p):stock(p))+sum(live().map(b=>S.bars[b].left?.[p]??0))));S.mv=[];S.al=[];S.bod=null;S.ev='';S.id=newId();S.f=hoy();S.bars.forEach(b=>{b.loaded=0;b.left=null})});scrollTo(0,0)},
  newbar(d){const i=S.bars.length,T=TYPE[d.b];sheet=['edit',i];act('Barra agregada',()=>{let n=T[0],k=2;while(live().some(j=>S.bars[j].n===n))n=T[0]+' '+k++;S.bars.push(bar(n,T[1],{},NOTE[d.b]));const m={};for(const x in T[2]){m[x]=Math.max(S.z[T[1]].m[x]||0,T[2][x][0]);serve(i,x,0,T[2][x][1])}setMix(T[1],m)})},
  real(d){const b=+d.b,p=+$('rp').value,q=num($('ru').value),g=num($('rg').value);if(!q||!g)return toast('Falta cuánto se usó o los invitados');const k=q/(expd(b,p)*g/S.g),up={};
   for(const z of b<0?['out','in']:[S.bars[b].z]){const D=menu(z).filter(x=>S.drinks[x].r[p]>0&&(b<0||S.bars[b].s[x]>0));if(!D.length)continue;up[z]=Object.fromEntries(D.map(x=>[x,Math.max(.01,r2(pctOf(z,x)*100*k))]));if(sum(Object.values(up[z]))>95||D.length===menu(z).length)return toast('No calza con los tragos del sector. Revisa el dato, o cambia las horas o los tragos por hora')}
@@ -314,10 +352,13 @@ const A={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='undo'){S=JSON.parse(hist.pop());save();if(sheet)close();draw();$('toast').hidden=true;return}const f=A[b.dataset.a];if(f)f(b.dataset)});
 document.addEventListener('change',e=>{const t=e.target,X=sheet&&sheet[0]==='edit'?S.bars[sheet[1]]:null;
- if(t.id==='cq')setCur(sheet[1],t.value.trim()===''?null:num(t.value));else if(t.id==='ev'){S.ev=t.value.trim();save()}else if(X&&t.id==='bn'){X.n=t.value.trim()||X.n;save();draw()}else if(X&&t.id==='bz'){const b=sheet[1],L=list(b).map(d=>[d,S.z[X.z].m[d]||10]);L.forEach(([d])=>setShare(d,b,0));setMix(X.z);X.z=t.value;L.forEach(([d,p])=>serve(b,d,p,100));save();draw()}else if(X&&t.id==='ad'&&t.value!==''){serve(sheet[1],t.value,S.z[X.z].m[t.value]?0:10,100);save();draw()}else if(/^so/.test(t.id)&&t.value!==''){const d=sheet[1],b=+t.value,z=S.bars[b].z,had=at(z,d).length;setShare(d,b,100);setMix(z,had?{}:{[d]:10});save();draw()}else if(t.id==='rb'){open('realf',-1,+t.value)}else if(t.matches('.st input'))setv(t)});
+ if(t.id==='cq')setCur(sheet[1],t.value.trim()===''?null:num(t.value));else if(t.id==='ev'){S.ev=t.value.trim();save()}else if(t.id==='ef'){S.f=t.value||hoy();save()}else if(X&&t.id==='bn'){X.n=t.value.trim()||X.n;save();draw()}else if(X&&t.id==='bz'){const b=sheet[1],L=list(b).map(d=>[d,S.z[X.z].m[d]||10]);L.forEach(([d])=>setShare(d,b,0));setMix(X.z);X.z=t.value;L.forEach(([d,p])=>serve(b,d,p,100));save();draw()}else if(X&&t.id==='ad'&&t.value!==''){serve(sheet[1],t.value,S.z[X.z].m[t.value]?0:10,100);save();draw()}else if(/^so/.test(t.id)&&t.value!==''){const d=sheet[1],b=+t.value,z=S.bars[b].z,had=at(z,d).length;setShare(d,b,100);setMix(z,had?{}:{[d]:10});save();draw()}else if(t.id==='rb'){open('realf',-1,+t.value)}else if(t.matches('.st input'))setv(t)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){find=e.target.value;$('il').innerHTML=ilist()}});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();close();draw()});
-try{const s=JSON.parse(localStorage.getItem(K));if(ok(s))S=s}catch(e){}
-save();draw();
+try{const s=JSON.parse(localStorage.getItem(K));if(ok(s)){S=s;S.id=S.id||newId();S.f=S.f||hoy()}last=ok(s)&&s.id&&s.f?JSON.stringify(S):''}catch(e){}
+{const d=M.dirty;save();if(!d){M.dirty=0;clearTimeout(tick)}}
+const nuevoLink=link();draw();
+if(M.url){pull(nuevoLink);if(M.dirty&&!nuevoLink)push();addEventListener('online',()=>push());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')M.dirty?push():pull()});setInterval(()=>M.dirty?push():pull(),60000)}
+addEventListener('hashchange',()=>{if(/^#conectar=/.test(location.hash))location.reload()});
 if('serviceWorker'in navigator&&isSecureContext&&!window.claude&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
